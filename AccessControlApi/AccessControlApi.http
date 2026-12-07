@@ -1,2 +1,13 @@
-@AccessControlApi_HostAddress = http://localhost:5219
-###
+@host = http://localhost:5219
+### 1. Stwórz nowego użytkownika
+POST {{host}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Jan Kowalski",
+  "accessGroupId": null
+}
+
+### 2. Pobierz wszystkich użytkowników
+GET {{host}}/api/users
+Accept: application/json
