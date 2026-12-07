@@ -20,6 +20,7 @@ public class ReadersController : ControllerBase
 
     // GET: api/readers
     [HttpGet]
+    [EndpointSummary("Get all readers")]
     public async Task<ActionResult<List<ReaderDto>>> GetAll()
     {
         var readers = await _readerService.GetAllAsync();
@@ -28,6 +29,7 @@ public class ReadersController : ControllerBase
 
     // GET: api/readers/5
     [HttpGet("{id:int}")]
+    [EndpointSummary("Get reader by ID")]
     public async Task<ActionResult<ReaderDto>> GetById(int id)
     {
         var reader = await _readerService.GetAsync(id);
@@ -41,6 +43,7 @@ public class ReadersController : ControllerBase
 
     // GET: api/readers/by-serial/20500D2A9EC8
     [HttpGet("by-serial/{serialNumber}")]
+    [EndpointSummary("Get reader by serial number")]
     public async Task<ActionResult<ReaderDto>> GetBySerialNumber(string serialNumber)
     {
         var reader = await _readerService.GetBySerialNumberAsync(serialNumber);
@@ -54,6 +57,7 @@ public class ReadersController : ControllerBase
 
     // POST: api/readers
     [HttpPost]
+    [EndpointSummary("Create reader")]
     public async Task<ActionResult<ReaderDto>> Create([FromBody] CreateReaderDto dto)
     {
         try
@@ -73,6 +77,7 @@ public class ReadersController : ControllerBase
 
     // PUT: api/readers/5
     [HttpPut("{id:int}")]
+    [EndpointSummary("Update reader")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateReaderDto dto)
     {
         try
@@ -97,6 +102,7 @@ public class ReadersController : ControllerBase
 
     // DELETE: api/readers/5
     [HttpDelete("{id:int}")]
+    [EndpointSummary("Delete reader")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _readerService.DeleteAsync(id);

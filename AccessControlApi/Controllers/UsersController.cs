@@ -18,6 +18,7 @@ public class UsersController : ControllerBase
 
     // GET: api/users
     [HttpGet]
+    [EndpointSummary("Get all users")]
     public async Task<ActionResult<List<UserDto>>> GetAll()
     {
         var users = await _userService.GetAllAsync();
@@ -26,6 +27,7 @@ public class UsersController : ControllerBase
 
     // GET: api/users/5
     [HttpGet("{id:int}")]
+    [EndpointSummary("Get user by ID")]
     public async Task<ActionResult<UserDto>> GetById(int id)
     {
         var user = await _userService.GetAsync(id);
@@ -39,6 +41,7 @@ public class UsersController : ControllerBase
 
     // POST: api/users
     [HttpPost]
+    [EndpointSummary("Create user")]
     public async Task<ActionResult<UserDto>> Create([FromBody] CreateUserDto dto)
     {
         try
@@ -55,6 +58,7 @@ public class UsersController : ControllerBase
 
     // PUT: api/users/5
     [HttpPut("{id:int}")]
+    [EndpointSummary("Update user")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateUserDto dto)
     {
         try
@@ -76,6 +80,7 @@ public class UsersController : ControllerBase
 
     // DELETE: api/users/5
     [HttpDelete("{id:int}")]
+    [EndpointSummary("Delete user")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _userService.DeleteAsync(id);
