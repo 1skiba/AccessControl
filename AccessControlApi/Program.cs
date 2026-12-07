@@ -23,6 +23,7 @@ public class Program
         builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
         builder.Services.AddScoped<AccessService>();
         builder.Services.AddHostedService<MqttListener>();
+        builder.Services.AddScoped<IUserService, UserService>();
 
         var app = builder.Build();
 
