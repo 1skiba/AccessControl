@@ -24,6 +24,8 @@ public class Program
         builder.Services.AddScoped<AccessService>();
         builder.Services.AddHostedService<MqttListener>();
         builder.Services.AddScoped<IUserService, UserService>();
+        builder.Services.AddScoped<IReaderService, ReaderService>();
+        builder.Services.AddScoped<ICardService, CardService>();
 
         var app = builder.Build();
 
