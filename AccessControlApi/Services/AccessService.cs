@@ -1,6 +1,9 @@
 ﻿using AccessControlApi.Data;
+using AccessControlApi.DTOs;
 using AccessControlApi.Entities;
 using AccessControlApi.Entities.Enums;
+using AccessControlApi.Hubs;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace AccessControlApi.Services;
@@ -11,8 +14,13 @@ public class AccessService
 {
     private static readonly TimeZoneInfo Tz = TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw");
     private readonly AccessControlDbContext _db;
+    private readonly IHubContext<AccessEventHub> _hub;
 
-    public AccessService(AccessControlDbContext db) => _db = db;
+    public AccessService(AccessControlDbContext db, IHubContext<AccessEventHub> hub)
+    {
+        _db = db;
+        _hub = hub;
+    }
 
     public async Task<AccessDecision?> ProcessScanAsync(string location, string uid)
     {
@@ -26,7 +34,7 @@ public class AccessService
 
         var decision = Decide(card, reader.Id);
 
-        _db.Events.Add(new AccessEvent
+        var accessEvent = new AccessEvent
         {
             Timestamp = DateTime.UtcNow,
             ReaderId = reader.Id,
@@ -35,9 +43,27 @@ public class AccessService
             ScannedCardUid = uid,
             AccessResult = decision.Result,
             DenyReason = decision.Reason
-        });
-        await _db.SaveChangesAsync();
+        };
 
+        _db.Events.Add(accessEvent);
+        await _db.SaveChangesAsync();
+        
+        var eventDto = new AccessEventDto(
+            accessEvent.Id,
+            accessEvent.Timestamp,
+            accessEvent.ReaderId,
+            reader.Location,
+            accessEvent.UserId,
+            card?.User?.Name,
+            card?.User?.AccessGroup?.Name,
+            accessEvent.CardId,
+            accessEvent.ScannedCardUid,
+            accessEvent.AccessResult,
+            accessEvent.DenyReason
+        );
+
+        await _hub.Clients.All.SendAsync("ReceiveAccessEvent", eventDto);
+        
         return decision;
     }
 

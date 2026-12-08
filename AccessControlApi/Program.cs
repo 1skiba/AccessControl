@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using AccessControlApi.Data;
+using AccessControlApi.Hubs;
 using AccessControlApi.Mqtt;
 using AccessControlApi.Services;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +31,18 @@ public class Program
         builder.Services.AddScoped<IAccessRuleService, AccessRuleService>();
         builder.Services.AddScoped<IAccessGroupService, AccessGroupService>();
         builder.Services.AddScoped<IAccessEventService, AccessEventService>();
+        builder.Services.AddSignalR();
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddCors(options =>
+        {
+            options.AddPolicy("FrontendPolicy", policy =>
+            {
+                policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .AllowCredentials();
+            });
+        });
 
         var app = builder.Build();
 
@@ -39,11 +53,14 @@ public class Program
         }
 
         app.UseHttpsRedirection();
-
+        
+        app.UseCors("FrontendPolicy");
+        
         app.UseAuthorization();
 
 
         app.MapControllers();
+        app.MapHub<AccessEventHub>("/hubs/access-events");
 
         app.Run();
     }
