@@ -28,6 +28,7 @@ public class Program
         builder.Services.AddScoped<ICardService, CardService>();
         builder.Services.AddScoped<IAccessRuleService, AccessRuleService>();
         builder.Services.AddScoped<IAccessGroupService, AccessGroupService>();
+        builder.Services.AddScoped<IAccessEventService, AccessEventService>();
 
         var app = builder.Build();
 
