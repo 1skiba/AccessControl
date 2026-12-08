@@ -111,7 +111,7 @@ namespace AccessControlApi.Data.Migrations
 
                     b.HasIndex("AccessGroupId");
 
-                    b.ToTable("AccessRule");
+                    b.ToTable("AccessRules");
                 });
 
             modelBuilder.Entity("AccessControlApi.Entities.Card", b =>
