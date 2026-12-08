@@ -16,6 +16,7 @@ public class AccessControlDbContext : DbContext
     public DbSet<Reader> Readers => Set<Reader>();
     public DbSet<AccessGroup> AccessGroups => Set<AccessGroup>();
     public DbSet<AccessEvent> Events => Set<AccessEvent>();
+    public DbSet<AccessRule> AccessRules => Set<AccessRule>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
