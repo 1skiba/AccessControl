@@ -22,9 +22,9 @@ public class AccessService
         _hub = hub;
     }
 
-    public async Task<AccessDecision?> ProcessScanAsync(string location, string uid)
+    public async Task<AccessDecision?> ProcessScanAsync(string serialNumber, string uid)
     {
-        var reader = await _db.Readers.FirstOrDefaultAsync(r => r.Location == location);
+        var reader = await _db.Readers.FirstOrDefaultAsync(r => r.SerialNumber == serialNumber);
         if (reader is null) return null;   // nieznany czytnik
 
         var card = await _db.Cards

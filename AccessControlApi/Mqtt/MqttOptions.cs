@@ -7,6 +7,6 @@ public class MqttOptions
     public string ClientId { get; set; } = "access-control-api";
     public string? Username { get; set; }
     public string? Password { get; set; }
-    public string ScanTopic { get; set; } = "+/rfid";
-    public string? ResponseTopicSuffix { get; set; } = "response"; 
+    public string ScanTopic { get; set; } = "access/+/rfid";
+    public string? ResponseTopicSuffix { get; set; } = "lock"; 
 }
