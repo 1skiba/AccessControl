@@ -12,6 +12,10 @@ public class MqttListener : BackgroundService
     private readonly MqttOptions _opt;
     private readonly ILogger<MqttListener> _logger;
     private IMqttClient? _client;
+    private static readonly JsonSerializerOptions _jsonSerializerOptions = new()
+    {
+        PropertyNameCaseInsensitive = true
+    };
 
     public MqttListener(IServiceScopeFactory scopeFactory, IOptions<MqttOptions> options, ILogger<MqttListener> logger)
     {
@@ -62,29 +66,41 @@ public class MqttListener : BackgroundService
         {
             // location/rfid
             var parts = e.ApplicationMessage.Topic.Split('/');
-            if (parts.Length != 2) return;
-            var location = parts[0];
+            if (parts.Length != 3 || parts[0] != "access" || parts[2] != "rfid") return;
+            var serialNumber = parts[1];
+            
+            var rawPayload = e.ApplicationMessage.ConvertPayloadToString();
+            RfidScanPayload? scan;
+            try
+            {
+                scan = JsonSerializer.Deserialize<RfidScanPayload>(rawPayload, _jsonSerializerOptions);
+            }
+            catch (JsonException)
+            {
+                _logger.LogWarning("Failed to deserialize payload: {Payload} on topic: {Topic}", rawPayload, e.ApplicationMessage.Topic);
+                return;
+            }
 
-            var uid = NormalizeUid(e.ApplicationMessage.ConvertPayloadToString());
+            var uid = NormalizeUid(scan?.Uid ?? string.Empty);
             if (string.IsNullOrWhiteSpace(uid)) return;
 
             using var scope = _scopeFactory.CreateScope();
             var service = scope.ServiceProvider.GetRequiredService<AccessService>();
-            var decision = await service.ProcessScanAsync(location, uid);
+            var decision = await service.ProcessScanAsync(serialNumber, uid);
 
             if (decision is null)
             {
-                _logger.LogWarning("Scan from unknown reader location {Location}", location);
+                _logger.LogWarning("Scan from unknown reader serial number:  {SerialNumber}", serialNumber);
                 return;
             }
 
-            _logger.LogInformation("{Location}: {Uid} -> {Result} {Reason}",
-                location, uid, decision.Result, decision.Reason);
+            _logger.LogInformation("{SerialNumber}: {Uid} -> {Result} {Reason}",
+                serialNumber, uid, decision.Result, decision.Reason);
 
             if (!string.IsNullOrEmpty(_opt.ResponseTopicSuffix))
             {
                 var response = new MqttApplicationMessageBuilder()
-                    .WithTopic($"{location}/{_opt.ResponseTopicSuffix}")
+                    .WithTopic($"access/{serialNumber}/{_opt.ResponseTopicSuffix}")
                     .WithPayload(JsonSerializer.Serialize(
                         new { granted = decision.Result == AccessResult.Granted }))
                     .Build();
@@ -100,4 +116,6 @@ public class MqttListener : BackgroundService
     // "04:a1:b2:c3" -> "04A1B2C3"
     private static string NormalizeUid(string payload) =>
         payload.Trim().Replace(":", "").Replace(" ", "").ToUpperInvariant();
+
+    private record RfidScanPayload(string? Uid);
 }
