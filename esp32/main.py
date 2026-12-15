@@ -42,6 +42,8 @@ while True:
         connect_to_wifi()
         mqtt.connect_mqtt()
         
+    mqtt.check_mqtt()
+        
     (stat, tag_type) = rdr.request(rdr.REQIDL)
     if stat == rdr.OK:
         (stat, raw_uid) = rdr.anticoll()
@@ -49,3 +51,4 @@ while True:
             card_id = "%02x:%02x:%02x:%02x" % (raw_uid[0], raw_uid[1], raw_uid[2], raw_uid[3])
             print(card_id)
             mqtt.publish_card(card_id)
+
