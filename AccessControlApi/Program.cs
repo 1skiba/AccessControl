@@ -1,15 +1,18 @@
-using System.Text.Json.Serialization;
+using System.Text;
 using AccessControlApi.Data;
+using AccessControlApi.Data.Seeders;
 using AccessControlApi.Hubs;
 using AccessControlApi.Mqtt;
 using AccessControlApi.Services;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace AccessControlApi;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -22,9 +25,32 @@ public class Program
         builder.Services.AddControllers();
         builder.Services.AddOpenApi();
         
+        // JWT
+        var jwtSecret = builder.Configuration["Jwt:Secret"]
+            ?? throw new InvalidOperationException("Brak klucza Jwt:Secret w konfiguracji.");
+
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "AccessControlApi",
+                    ValidAudience = builder.Configuration["Jwt:Audience"] ?? "AccessControlApi",
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
+
+        builder.Services.AddAuthorization();
+        
         builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
         builder.Services.AddScoped<AccessService>();
         builder.Services.AddHostedService<MqttListener>();
+        builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IUserService, UserService>();
         builder.Services.AddScoped<IReaderService, ReaderService>();
         builder.Services.AddScoped<ICardService, CardService>();
@@ -46,6 +72,9 @@ public class Program
 
         var app = builder.Build();
 
+        // Seed konta admina
+        await app.SeedInitialSuperAdminAsync();
+
         // Configure the HTTP request pipeline.
         if (app.Environment.IsDevelopment())
         {
@@ -55,13 +84,13 @@ public class Program
         app.UseHttpsRedirection();
         
         app.UseCors("FrontendPolicy");
-        
-        app.UseAuthorization();
 
+        app.UseAuthentication();
+        app.UseAuthorization();
 
         app.MapControllers();
         app.MapHub<AccessEventHub>("/hubs/access-events");
 
-        app.Run();
+        await app.RunAsync();
     }
 }

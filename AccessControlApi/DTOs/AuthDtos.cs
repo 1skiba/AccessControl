@@ -16,6 +16,7 @@ public record AuthResponseDto(
     string Username,
     string Fullname,
     AdminRole Role,
+    bool MustChangePassword,
     DateTime ExpiresAt
 );
 
@@ -24,6 +25,7 @@ public record AdminAccountDto(
     string Username,
     string Fullname,
     AdminRole Role,
+    bool MustChangePassword,
     DateTime CreatedAt
 );
 

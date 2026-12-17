@@ -9,5 +9,6 @@ public class AdminAccount
     public string Fullname { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
     public AdminRole Role { get; set; } = AdminRole.Admin;
+    public bool MustChangePassword { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
