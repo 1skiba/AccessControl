@@ -2,6 +2,7 @@ using System.Text;
 using AccessControlApi.Data;
 using AccessControlApi.Data.Seeders;
 using AccessControlApi.Hubs;
+using AccessControlApi.Middlewares;
 using AccessControlApi.Mqtt;
 using AccessControlApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -87,6 +88,8 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        app.UseMiddleware<MustChangePasswordMiddleware>();
 
         app.MapControllers();
         app.MapHub<AccessEventHub>("/hubs/access-events");
