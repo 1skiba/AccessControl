@@ -1,9 +1,11 @@
 ﻿using AccessControlApi.DTOs;
 using AccessControlApi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AccessControlApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/access-groups")]
 public class AccessGroupsController : ControllerBase

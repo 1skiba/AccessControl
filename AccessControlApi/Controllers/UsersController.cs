@@ -1,10 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using AccessControlApi.DTOs;
 using AccessControlApi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AccessControlApi.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class UsersController : ControllerBase
