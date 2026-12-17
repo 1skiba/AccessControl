@@ -17,6 +17,7 @@ public class AccessControlDbContext : DbContext
     public DbSet<AccessGroup> AccessGroups => Set<AccessGroup>();
     public DbSet<AccessEvent> Events => Set<AccessEvent>();
     public DbSet<AccessRule> AccessRules => Set<AccessRule>();
+    public DbSet<AdminAccount> AdminAccounts => Set<AdminAccount>();
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -80,6 +81,24 @@ public class AccessControlDbContext : DbContext
                 .WithMany(g => g.Rules)
                 .HasForeignKey(r => r.AccessGroupId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        modelBuilder.Entity<AdminAccount>(e =>
+        {
+            e.HasIndex(a => a.Username).IsUnique();
+            e.Property(a => a.Username)
+                .HasMaxLength(50)
+                .IsRequired();
+            e.Property(a => a.Fullname)
+                .HasMaxLength(50)
+                .IsRequired();
+            e.Property(a => a.PasswordHash)
+                .HasMaxLength(100)
+                .IsRequired();
+            // enum -> tekst
+            e.Property(a => a.Role)
+                .HasConversion<string>()
+                .HasMaxLength(20);
         });
     }
 }
