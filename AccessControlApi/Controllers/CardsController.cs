@@ -1,12 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using AccessControlApi.DTOs;
 using AccessControlApi.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace AccessControlApi.Controllers;
 
-
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class CardsController: ControllerBase
