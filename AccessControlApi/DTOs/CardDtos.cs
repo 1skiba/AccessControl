@@ -13,6 +13,7 @@ public record CardDto(
 
 public record CreateCardDto(
     [Required]
+    [MaxLength(8, ErrorMessage = "Numer karty nie może przekraczać 8 znaków")]
     string Uid,
     int? UserId = null,
     bool IsActive = true

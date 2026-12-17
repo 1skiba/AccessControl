@@ -92,7 +92,7 @@ public class AccessService
         return g.Rules.Any(r =>
             r.Day == today &&
             time >= r.StartTime &&
-            (r.EndTime == TimeOnly.MinValue || time < r.EndTime));   // 00:00 = do końca dnia
+            time <= r.EndTime);
     }
     
 }

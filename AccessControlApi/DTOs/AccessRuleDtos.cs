@@ -11,6 +11,7 @@ public record AccessRuleDto(
 
 public record CreateAccessRuleDto(
     [Required(ErrorMessage = "Dzień tygodnia jest wymagany")]
+    [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Nieprawidłowy dzień tygodnia")]
     DayOfWeek? Day,
 
     [Required(ErrorMessage = "Godzina rozpoczęcia jest wymagana")]
@@ -34,6 +35,7 @@ public record CreateAccessRuleDto(
 
 public record UpdateAccessRuleDto(
     [Required(ErrorMessage = "Dzień tygodnia jest wymagany")]
+    [EnumDataType(typeof(DayOfWeek), ErrorMessage = "Nieprawidłowy dzień tygodnia")]
     DayOfWeek? Day,
 
     [Required(ErrorMessage = "Godzina rozpoczęcia jest wymagana")]
