@@ -23,7 +23,7 @@ public class AccessControlDbContext : DbContext
         modelBuilder.Entity<Card>(e =>
         {
             e.HasIndex(c => c.Uid).IsUnique();
-            e.Property(c => c.Uid).HasMaxLength(64);
+            e.Property(c => c.Uid).HasMaxLength(8);
 
             e.HasOne(c => c.User)
                 .WithMany(u => u.Cards)
@@ -33,12 +33,19 @@ public class AccessControlDbContext : DbContext
 
         modelBuilder.Entity<User>(e =>
         {
-            e.Property(u => u.Name).HasMaxLength(200);
+            e.Property(u => u.Name).HasMaxLength(50);
 
             e.HasOne(u => u.AccessGroup)
                 .WithMany(g => g.Users)
                 .HasForeignKey(u => u.AccessGroupId)
                 .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Reader>(e =>
+        {
+            e.HasIndex(r => r.SerialNumber).IsUnique();
+            e.Property(r => r.SerialNumber).HasMaxLength(50);
+            e.Property(r => r.Location).HasMaxLength(50);
         });
 
         modelBuilder.Entity<AccessGroup>(e =>
