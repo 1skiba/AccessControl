@@ -1,9 +1,10 @@
-from mfrc522 import MFRC522
+﻿from mfrc522 import MFRC522
 from machine import SPI
 import network
 import config
 import time
 import mqtt
+import ntptime
 
 # WIFI
 wlan = network.WLAN(network.STA_IF)
@@ -18,6 +19,11 @@ def connect_to_wifi():
         print("wifi connecting...")
     if wlan.isconnected():
         print("connected, IP:", wlan.ifconfig()[0])
+        try:
+            ntptime.settime()
+            print("time synchronized via NTP")
+        except Exception as e:
+            print("NTP sync skipped:", e)
     else:
         print("error: failed to connect to wifi")
         
@@ -51,4 +57,5 @@ while True:
             card_id = "%02x:%02x:%02x:%02x" % (raw_uid[0], raw_uid[1], raw_uid[2], raw_uid[3])
             print(card_id)
             mqtt.publish_card(card_id)
+
 
