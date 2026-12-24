@@ -36,6 +36,18 @@ public class MqttListener : BackgroundService
         
         if (!string.IsNullOrEmpty(_opt.Username))
             builder.WithCredentials(_opt.Username, _opt.Password);
+
+        if (_opt.UseTls)
+        {
+            builder.WithTlsOptions(tls =>
+            {
+                tls.UseTls();
+                if (_opt.AllowUntrustedCertificates)
+                {
+                    tls.WithCertificateValidationHandler(_ => true);
+                }
+            });
+        }
         
         var options = builder.Build();
         

@@ -1,0 +1,8 @@
+﻿generowanie certyfikatu
+openssl req -x509 -newkey rsa:2048 -keyout certs/server.key -out certs/server.crt -days 365 -nodes -subj "/CN=localhost"
+
+stworzenie pliku i konfiguracja hasla dla api 
+mosquitto_passwd -c passwords access-control-api
+
+dodanie kolejnego czytnika
+mosquitto_passwd passwords "numer_seryjny_czytnika"

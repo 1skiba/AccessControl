@@ -1,4 +1,4 @@
-# https://github.com/micropython/micropython-lib
+﻿# https://github.com/micropython/micropython-lib
 
 from umqtt.simple import MQTTClient
 import config
@@ -9,8 +9,13 @@ import time
 lock = Pin(22, Pin.OUT, value=0)
 
 mqtt = MQTTClient(
-    config.MQTT_CLIENT_ID,
-    config.MQTT_SERVER
+    client_id=config.MQTT_CLIENT_ID,
+    server=config.MQTT_SERVER,
+    port=getattr(config, "MQTT_PORT", 8883),
+    user=getattr(config, "MQTT_USER", None),
+    password=getattr(config, "MQTT_PASSWORD", None),
+    ssl=getattr(config, "MQTT_SSL", True),
+    ssl_params=getattr(config, "MQTT_SSL_PARAMS", {})
 )
 
 def _on_message(topic, msg):
@@ -65,4 +70,4 @@ def check_mqtt():
     except Exception as e:
         print("error: ", e)
         return False
-    
+

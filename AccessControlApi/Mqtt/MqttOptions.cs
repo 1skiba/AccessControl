@@ -9,4 +9,6 @@ public class MqttOptions
     public string? Password { get; set; }
     public string ScanTopic { get; set; } = "access/+/rfid";
     public string? ResponseTopicSuffix { get; set; } = "lock"; 
+    public bool UseTls { get; set; }
+    public bool AllowUntrustedCertificates { get; set; }
 }
